@@ -34,9 +34,15 @@ let questions = [
 
 
 let currentQuestion = 0;
-
 let answers = [];
+let time = 30*60;
+let timerDisplay = document.getElementById("timer");
 
+function updateTimer(){
+    let minutes = Math.floor(timeleft/60);
+    let seconds = timeleft % 60;
+    timerDisplay.textContent = string (minutes).padStart(2,"0") + ":" + string (seconds).padStart(2,"0");
+}
 
 let questionTitle = document.querySelector(".question-panel h2");
 let questionInfo = document.querySelector(".question-info");
