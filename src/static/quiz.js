@@ -1,0 +1,143 @@
+// TEMP QUESTIONS:
+let questions = [
+    {
+        question: "Which of the following is a non-functional requirement?",
+        points: 2,
+        options: [
+            "The system must let students submit a quiz.",
+            "Pages must respond within 2 seconds.",
+            "The system must let instructors create quizzes.",
+            "The system must show a list of quizzes."
+        ]
+    },
+    {
+        question: "What does HTML stand for?",
+        points: 2,
+        options: [
+            "Hyper Text Markup Language",
+            "High Text Machine Language",
+            "Hyperlinks and Text Markup Language",
+            "Home Tool Markup Language"
+        ]
+    },
+    {
+        question: "Which language is mainly used for styling web pages?",
+        points: 2,
+        options: [
+            "Python",
+            "Java",
+            "CSS",
+            "C++"
+        ]
+    }
+];
+
+
+let currentQuestion = 0;
+
+let answers = [];
+
+
+let questionTitle = document.querySelector(".question-panel h2");
+let questionInfo = document.querySelector(".question-info");
+let answerOptions = document.querySelector(".answers");
+let questionNumbers = document.querySelectorAll(".question-number");
+
+function displayQuestion() {
+
+    let question = questions[currentQuestion];
+
+    questionTitle.textContent = question.question;
+
+    questionInfo.innerHTML =
+        "<span>Question " + (currentQuestion + 1) +
+        " of " + questions.length + "</span>" +
+        "<span>" + question.points + " points</span>";
+
+    answerOptions.innerHTML = "";
+
+    for (let i = 0; i < question.options.length; i++) {
+
+        let label = document.createElement("label");
+        label.className = "answer-option";
+
+        let radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "answer";
+        radio.value = i;
+
+        
+        if (answers[currentQuestion] == i) {
+            radio.checked = true;
+        }
+
+        
+        radio.addEventListener("change", function() {
+            answers[currentQuestion] = i;
+            updateNavigator();
+        });
+
+        label.appendChild(radio);
+        label.appendChild(
+            document.createTextNode(" " + question.options[i])
+        );
+
+        answerOptions.appendChild(label);
+    }
+
+    updateNavigator();
+}
+
+
+function nextQuestion() {
+    if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        displayQuestion();
+    }
+}
+
+
+function previousQuestion() {
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        displayQuestion();
+    }
+}
+
+
+function updateNavigator() {
+
+    for (let i = 0; i < questionNumbers.length; i++) {
+
+        questionNumbers[i].classList.remove("active");
+        questionNumbers[i].classList.remove("answered");
+
+        if (i === currentQuestion) {
+            questionNumbers[i].classList.add("active");
+        }
+
+        if (answers[i] !== undefined) {
+            questionNumbers[i].classList.add("answered");
+        }
+    }
+}
+
+
+document.querySelector(".next-button").addEventListener("click", nextQuestion);
+
+document.querySelector(".previous-button").addEventListener("click", previousQuestion);
+
+
+questionNumbers.forEach(function(button, index) {
+    button.addEventListener("click", function() {
+
+        if (index < questions.length) {
+            currentQuestion = index;
+            displayQuestion();
+        }
+
+    });
+});
+
+
+displayQuestion();

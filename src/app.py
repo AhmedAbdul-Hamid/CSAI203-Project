@@ -11,11 +11,15 @@ db_config = {
 }
 def get_db_connection():
     return mysql.connector.connect(**db_config)
+                                        # HOME PAGE
 @app.route('/')
 def home():
     if 'user_id' in session:
         return redirect(url_for('dashboard'))
     return redirect(url_for('login'))
+
+# ------ LOGIN / SIGN UP PAGES (Hossam) ---------
+
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
@@ -41,6 +45,8 @@ def register():
         except Exception as e:
             flash(f'Database error: {e}', 'danger')
     return render_template('register.html')
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -60,14 +66,27 @@ def login():
         else:
             flash('Invalid email or password!', 'danger')
     return render_template('login.html')
+
+
 @app.route('/dashboard')
 def dashboard():
     if 'user_id' not in session:
         return redirect(url_for('login'))
     return render_template('dashboard.html', name=session['full_name'], role=session['role'])
+
+
 @app.route('/logout')
 def logout():
     session.clear()
     return redirect(url_for('login'))
+
+# ---------- QUIZ PAGES (Ahmed) -----------
+
+@app.route('/take-quiz')
+def take_quiz():
+    return render_template('take_quiz.html')
+
+# --------- MAIN ------------
+
 if __name__ == '__main__':
     app.run(debug=True)
