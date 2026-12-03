@@ -35,14 +35,27 @@ let questions = [
 
 let currentQuestion = 0;
 let answers = [];
-let time = 30*60;
+let timeleft = 30*60;
 let timerDisplay = document.getElementById("timer");
 
 function updateTimer(){
     let minutes = Math.floor(timeleft/60);
     let seconds = timeleft % 60;
-    timerDisplay.textContent = string (minutes).padStart(2,"0") + ":" + string (seconds).padStart(2,"0");
+    timerDisplay.textContent = String (minutes).padStart(2,"0") + ":" + String (seconds).padStart(2,"0");
 }
+updateTimer();      //<--immediately start timer
+
+let timerInterval = setInterval(function(){
+if (timeleft>0){
+    timeleft--;
+    updateTimer();      //34an kol 4wya t3ml refresh lel display
+}
+else {
+    clearInterval(timerInterval);
+    alert("Time is up! auto submitting quiz...");
+}
+},
+ 1000);             //<--function runs every 1s (1000ms)
 
 let questionTitle = document.querySelector(".question-panel h2");
 let questionInfo = document.querySelector(".question-info");
