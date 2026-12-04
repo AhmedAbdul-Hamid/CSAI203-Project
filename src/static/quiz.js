@@ -37,6 +37,7 @@ let currentQuestion = 0;
 let answers = [];
 let timeleft = 30*60;
 let timerDisplay = document.getElementById("timer");
+let submitted = false;
 
 function updateTimer(){
     let minutes = Math.floor(timeleft/60);
@@ -46,16 +47,15 @@ function updateTimer(){
 updateTimer();      //<--immediately start timer
 
 let timerInterval = setInterval(function(){
-if (timeleft>0){
-    timeleft--;
+    if (timeleft>0){
+        timeleft--;
     updateTimer();      //34an kol 4wya t3ml refresh lel display
 }
 else {
-    clearInterval(timerInterval);
-    alert("Time is up! auto submitting quiz...");
+    submitQuiz(true);
 }
 },
- 1000);             //<--function runs every 1s (1000ms)
+1000);             //<--function runs every 1s (1000ms)
 
 let questionTitle = document.querySelector(".question-panel h2");
 let questionInfo = document.querySelector(".question-info");
@@ -84,6 +84,7 @@ function displayQuestion() {
         radio.type = "radio";
         radio.name = "answer";
         radio.value = i;
+        radio.disabled = submitted;
 
         
         if (answers[currentQuestion] == i) {
@@ -141,10 +142,28 @@ function updateNavigator() {
     }
 }
 
+function submitQuiz(auto = false){
+    if (submitted){
+        return;
+    }
+    submitted = true;
+    document.querySelectorAll(".answers input, .submit-button").forEach(function(element) {
+    element.disabled = true;});
+
+    clearInterval(timerInterval);
+    if (auto){
+    alert("Time is up! Your quiz has been auto-submitted");
+    }
+    else{
+        alert("Your quiz has been submitted! Good luck :)")
+    }
+}
 
 document.querySelector(".next-button").addEventListener("click", nextQuestion);
 
 document.querySelector(".previous-button").addEventListener("click", previousQuestion);
+
+document.querySelector(".submit-button").addEventListener("click", function() {submitQuiz(false);});
 
 
 questionNumbers.forEach(function(button, index) {
