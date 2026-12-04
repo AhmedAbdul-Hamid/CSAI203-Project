@@ -1,6 +1,7 @@
 // TEMP QUESTIONS:
 let questions = [
     {
+        type: "mcq",
         question: "Which of the following is a non-functional requirement?",
         points: 2,
         options: [
@@ -11,6 +12,7 @@ let questions = [
         ]
     },
     {
+        type: "mcq",
         question: "What does HTML stand for?",
         points: 2,
         options: [
@@ -20,7 +22,8 @@ let questions = [
             "Home Tool Markup Language"
         ]
     },
-    {
+    {   
+        type: "mcq",
         question: "Which language is mainly used for styling web pages?",
         points: 2,
         options: [
@@ -29,6 +32,19 @@ let questions = [
             "CSS",
             "C++"
         ]
+        
+    },
+    {
+    question: "HTML is a programming language.",
+    type: "true_false",
+    points: 1,
+    options: ["True", "False"]
+},
+    {
+        question: "Mohamed Nabil is the best TA",
+        type: "true_false",
+        points: 1,
+        options: ["True","True"]
     }
 ];
 
@@ -61,6 +77,8 @@ let questionTitle = document.querySelector(".question-panel h2");
 let questionInfo = document.querySelector(".question-info");
 let answerOptions = document.querySelector(".answers");
 let questionNumbers = document.querySelectorAll(".question-number");
+let answeredCount = document.getElementById("answered-count");
+let remainingCount = document.getElementById("remaining-count")
 
 function displayQuestion() {
 
@@ -140,6 +158,9 @@ function updateNavigator() {
             questionNumbers[i].classList.add("answered");
         }
     }
+    let answered = answers.filter(answer => answer !== undefined).length;
+    answeredCount.textContent = answered;
+    remainingCOunt.textContent = questions.length - answered;
 }
 
 function submitQuiz(auto = false){

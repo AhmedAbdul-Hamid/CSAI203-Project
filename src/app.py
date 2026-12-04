@@ -9,6 +9,13 @@ db_config = {
     'password': '159357',
     'database': 'online_quiz_db'
 }
+
+app.config["DB_CONFIG"] = db_config
+
+from controllers.quiz_controller import quiz_bp
+
+app.register_blueprint(quiz_bp)
+
 def get_db_connection():
     return mysql.connector.connect(**db_config)
                                         # HOME PAGE
@@ -84,6 +91,9 @@ def logout():
 
 @app.route('/take-quiz')
 def take_quiz():
+    # if 'user_id' not in session:
+    #     return redirect(url_for('login'))
+    
     return render_template('take_quiz.html')
 
 # --------- MAIN ------------
