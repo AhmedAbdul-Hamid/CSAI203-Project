@@ -6,86 +6,58 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css') }}">
 </head>
 <body>
-    
-    
+
     <header class="quiz-header">
-        <h2>CSAI 203 – Quiz 1: Requirements</h2>
-        
+        <h2>{{ quiz.title }}</h2>
+
         <div class="timer">
             <span>Time left</span>
             <strong id="timer">00:30:00</strong>
         </div>
     </header>
-    
-    
+
     <main class="quiz-container">
-        
-        
+
         <section class="question-panel">
-            
-            <div class="question-info">
-                <span>Question 3 of 10</span>
-                <span>2 points</span>
-            </div>
 
-            <h2>Which of the following is a non-functional requirement?</h2>
+            <div class="question-info"></div>
 
-            <div class="answers">
+            <h2></h2>
 
-                <label class="answer-option">
-                    <input type="radio" name="answer" value="A">
-                    A. The system must let students submit a quiz.
-                </label>
+            <div class="answers"></div>
 
-                <label class="answer-option">
-                    <input type="radio" name="answer" value="B" checked>
-                    B. Pages must respond within 2 seconds.
-                </label>
-                
-                <label class="answer-option">
-                    <input type="radio" name="answer" value="C">
-                    C. The system must let instructors create quizzes.
-                </label>
-
-                <label class="answer-option">
-                    <input type="radio" name="answer" value="D">
-                    D. The system must show a list of quizzes.
-                </label>
-                
-            </div>
-
-           
             <p class="save-status">Answer saved</p>
 
-            
             <div class="quiz-buttons">
                 <button type="button" class="previous-button">Previous</button>
                 <button type="button" class="next-button">Next</button>
                 <button type="button" class="submit-button">Submit Quiz</button>
             </div>
-            
+
         </section>
-        
-        
+
         <aside class="question-navigator">
-            
+
             <h3>Question navigator</h3>
-            
-            <div class="question-list" id="question-list"> </div>
-            
-        <p>
-            Answered: <span id="answered-count">0</span>
-            &nbsp;
-            Remaining: <span id="remaining-count">10</span>
-        </p>
-            
+
+            <div class="question-list" id="question-list"></div>
+
+            <p>
+                Answered: <span id="answered-count">0</span>
+                &nbsp;
+                Remaining: <span id="remaining-count">10</span>
+            </p>
+
         </aside>
-        
+
     </main>
+
     <script>
-        let questions = JSON.parse('{{questions | tojson}}'); 
-        let quiz = JSON.parse('{{quiz | tojson }}');                //convert python data to JS (jinja)
+        let questions = JSON.parse('{{questions | tojson}}');
+        let quiz = JSON.parse('{{quiz | tojson }}');
     </script>
+
     <script src="{{ url_for('static', filename='quiz.js') }}"></script>
+
 </body>
 </html>
