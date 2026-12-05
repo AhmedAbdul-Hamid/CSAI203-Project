@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student Results</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-dark px-4">
+        <span class="navbar-brand">CSAI203 Online Quiz System</span>
+        <a href="/dashboard" class="btn btn-outline-light">Dashboard</a>
+    </nav>
+
+    <div class="container mt-5">
+
+        <h2>Student Results</h2>
+
+        <p class="text-muted">
+            View student performance and quiz statistics.
+        </p>
+
+        <hr>
+
+        <h4>Quiz: Introduction to Python</h4>
+
+        <div class="row mt-4">
+
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm p-3">
+                    <h6>Total Attempts</h6>
+                    <h3>{{ total_attempts }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm p-3">
+                    <h6>Average Score</h6>
+                    <h3>{{ average }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm p-3">
+                    <h6>Highest Score</h6>
+                    <h3>{{ highest }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm p-3">
+                    <h6>Lowest Score</h6>
+                    <h3>{{ lowest }}</h3>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm mt-4">
+
+            <div class="card-body">
+
+                <h5 class="mb-3">Individual Student Results</h5>
+
+                <table class="table table-striped table-hover">
+
+                    <thead class="table-dark">
+
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Score</th>
+                            <th>Total Marks</th>
+                            <th>Percentage</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in results %}
+
+                        <tr>
+
+                            <td>{{ student.student }}</td>
+
+                            <td>{{ student.score }}</td>
+
+                            <td>{{ student.total }}</td>
+
+                            <td>
+                                {{ "%.1f"|format(student.score / student.total * 100) }}%
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="text-center">
+                                No student attempts yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>r
