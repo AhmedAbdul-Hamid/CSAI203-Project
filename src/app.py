@@ -92,8 +92,8 @@ def logout():
 
 @app.route('/take-quiz/<int:quiz_id>')
 def take_quiz(quiz_id):
-    # if 'user_id' not in session:
-    #     return redirect(url_for('login'))
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
     repo = QuizRepository()
     quiz = repo.get_quiz(quiz_id)
     if quiz is None:
