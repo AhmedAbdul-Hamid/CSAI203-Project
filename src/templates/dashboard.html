@@ -21,6 +21,9 @@
                 <div class="role-panel">
                     <h4>Instructor Panel</h4>
                     <p>You can create, manage, and grade quizzes from here.</p>
+                    <a href="{{ url_for('quiz.create_quiz') }}" class="btn">
+                    Create Quiz
+                    </a>
                 </div>
             {% elif role == 'Admin' %}
                 <div class="role-panel">

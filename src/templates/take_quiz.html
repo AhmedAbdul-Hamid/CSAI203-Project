@@ -71,18 +71,7 @@
             
             <h3>Question navigator</h3>
             
-            <div class="question-list">
-                <button type="button" class="question-number answered">1</button>
-                <button type="button" class="question-number answered">2</button>
-                <button type="button" class="question-number active">3</button>
-                <button type="button" class="question-number">4</button>
-                <button type="button" class="question-number">5</button>
-                <button type="button" class="question-number">6</button>
-                <button type="button" class="question-number">7</button>
-                <button type="button" class="question-number">8</button>
-                <button type="button" class="question-number">9</button>
-                <button type="button" class="question-number">10</button>
-            </div>
+            <div class="question-list" id="question-list"> </div>
             
         <p>
             Answered: <span id="answered-count">0</span>
@@ -93,7 +82,10 @@
         </aside>
         
     </main>
-    
+    <script>
+        let questions = JSON.parse('{{questions | tojson}}'); 
+        let quiz = JSON.parse('{{quiz | tojson }}');                //convert python data to JS (jinja)
+    </script>
     <script src="{{ url_for('static', filename='quiz.js') }}"></script>
 </body>
 </html>
