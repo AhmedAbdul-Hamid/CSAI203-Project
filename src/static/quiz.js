@@ -1,57 +1,7 @@
-// TEMP QUESTIONS:
-let questions = [
-    {
-        type: "mcq",
-        question: "Which of the following is a non-functional requirement?",
-        points: 2,
-        options: [
-            "The system must let students submit a quiz.",
-            "Pages must respond within 2 seconds.",
-            "The system must let instructors create quizzes.",
-            "The system must show a list of quizzes."
-        ]
-    },
-    {
-        type: "mcq",
-        question: "What does HTML stand for?",
-        points: 2,
-        options: [
-            "Hyper Text Markup Language",
-            "High Text Machine Language",
-            "Hyperlinks and Text Markup Language",
-            "Home Tool Markup Language"
-        ]
-    },
-    {   
-        type: "mcq",
-        question: "Which language is mainly used for styling web pages?",
-        points: 2,
-        options: [
-            "Python",
-            "Java",
-            "CSS",
-            "C++"
-        ]
-        
-    },
-    {
-    question: "HTML is a programming language.",
-    type: "true_false",
-    points: 1,
-    options: ["True", "False"]
-},
-    {
-        question: "Mohamed Nabil is the best TA",
-        type: "true_false",
-        points: 1,
-        options: ["True","True"]
-    }
-];
-
 
 let currentQuestion = 0;
 let answers = [];
-let timeleft = 30*60;
+let timeleft = quiz.duration_minutes*60;
 let timerDisplay = document.getElementById("timer");
 let submitted = false;
 
@@ -76,9 +26,28 @@ else {
 let questionTitle = document.querySelector(".question-panel h2");
 let questionInfo = document.querySelector(".question-info");
 let answerOptions = document.querySelector(".answers");
-let questionNumbers = document.querySelectorAll(".question-number");
+let questionList = document.getElementById("question-list");
 let answeredCount = document.getElementById("answered-count");
 let remainingCount = document.getElementById("remaining-count")
+
+
+function createNavigator() {
+    for (let i = 0; i < questions.length; i++) {
+        let button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "question-number";
+        button.textContent = i + 1;
+
+        button.addEventListener("click", function() {
+            currentQuestion = i;
+            displayQuestion();
+        });
+
+        questionList.appendChild(button);
+    }
+}
+
 
 function displayQuestion() {
 
@@ -144,9 +113,9 @@ function previousQuestion() {
 
 
 function updateNavigator() {
+    let questionNumbers = questionList.children;
 
     for (let i = 0; i < questionNumbers.length; i++) {
-
         questionNumbers[i].classList.remove("active");
         questionNumbers[i].classList.remove("answered");
 
@@ -158,9 +127,10 @@ function updateNavigator() {
             questionNumbers[i].classList.add("answered");
         }
     }
+
     let answered = answers.filter(answer => answer !== undefined).length;
     answeredCount.textContent = answered;
-    remainingCOunt.textContent = questions.length - answered;
+    remainingCount.textContent = questions.length - answered;
 }
 
 function submitQuiz(auto = false){
@@ -187,16 +157,5 @@ document.querySelector(".previous-button").addEventListener("click", previousQue
 document.querySelector(".submit-button").addEventListener("click", function() {submitQuiz(false);});
 
 
-questionNumbers.forEach(function(button, index) {
-    button.addEventListener("click", function() {
-
-        if (index < questions.length) {
-            currentQuestion = index;
-            displayQuestion();
-        }
-
-    });
-});
-
-
+createNavigator();
 displayQuestion();
