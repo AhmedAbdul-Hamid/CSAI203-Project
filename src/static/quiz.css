@@ -193,3 +193,17 @@ body {
         font-size: 18px;
     }
 }
+
+.home-button {
+    background-color: white;
+    color: #172b4d;
+    padding: 9px 16px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.home-button:hover {
+    background-color: #e2e6ed;
+}
