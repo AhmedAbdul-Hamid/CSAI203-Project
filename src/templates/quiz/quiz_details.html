@@ -13,7 +13,7 @@
 </ul>
 
 <a class="btn btn-primary mb-3" href="{{ url_for('quiz.add_question', quiz_id=quiz['quiz_id']) }}">Add question</a>
-
+<a class="btn btn-info mb-3" href="{{ url_for('quiz_report', quiz_id=quiz['quiz_id']) }}">Performance Report</a>
 {% for q in questions %}
 <div class="card mb-2">
     <div class="card-body">
