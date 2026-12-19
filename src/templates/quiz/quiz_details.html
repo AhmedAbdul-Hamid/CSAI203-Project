@@ -1,0 +1,29 @@
+{% extends "quiz/layout.html" %}
+{% block title %}{{ quiz['title'] }}{% endblock %}
+{% block content %}
+<h2>{{ quiz['title'] }} <span class="badge bg-secondary">{{ quiz['status'] }}</span></h2>
+<p>{{ quiz['instructions'] }}</p>
+
+<ul>
+    <li><b>Duration:</b> {{ quiz['duration_minutes'] }} minutes</li>
+    <li><b>Starts:</b> {{ quiz['start_time'].strftime('%Y-%m-%d %H:%M') }}</li>
+    <li><b>Closes:</b> {{ quiz['end_time'].strftime('%Y-%m-%d %H:%M') }}</li>
+    <li><b>Questions:</b> {{ questions|length }}</li>
+    <li><b>Total points:</b> {{ total_points }}</li>
+</ul>
+
+<a class="btn btn-primary mb-3" href="{{ url_for('quiz.add_question', quiz_id=quiz['quiz_id']) }}">Add question</a>
+
+{% for q in questions %}
+<div class="card mb-2">
+    <div class="card-body">
+        <h6>{{ loop.index }}. {{ q['prompt'] }} <span class="badge bg-secondary">{{ q['points'] }} pts</span></h6>
+        <div>A) {{ q['option_a'] }}</div>
+        <div>B) {{ q['option_b'] }}</div>
+        {% if q['option_c'] %}<div>C) {{ q['option_c'] }}</div>{% endif %}
+        {% if q['option_d'] %}<div>D) {{ q['option_d'] }}</div>{% endif %}
+        <div class="text-success mt-1">Correct: {{ q['correct_answer'] }}</div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

@@ -8,16 +8,28 @@ app.secret_key = 'csai203_super_secret_key'
 db_config = {
     'host': 'localhost',
     'user': 'root',
-    'password': '159357',
+    'password': 'Root',
     'database': 'online_quiz_db'
 }
+
+app.config["DB_CONFIG"] = db_config
+
+from controllers.quiz_controller import quiz_bp
+from models.quiz_model import QuizRepository
+
+app.register_blueprint(quiz_bp)
+
 def get_db_connection():
     return mysql.connector.connect(**db_config)
+                                        # HOME PAGE
 @app.route('/')
 def home():
     if 'user_id' in session:
         return redirect(url_for('dashboard'))
     return redirect(url_for('login'))
+
+# ------ LOGIN / SIGN UP PAGES (Hossam) ---------
+
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
@@ -43,6 +55,8 @@ def register():
         except Exception as e:
             flash(f'Database error: {e}', 'danger')
     return render_template('register.html')
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -62,11 +76,15 @@ def login():
         else:
             flash('Invalid email or password!', 'danger')
     return render_template('login.html')
+
+
 @app.route('/dashboard')
 def dashboard():
     if 'user_id' not in session:
         return redirect(url_for('login'))
     return render_template('dashboard.html', name=session['full_name'], role=session['role'])
+
+
 @app.route('/logout')
 def logout():
     session.clear()
@@ -163,5 +181,39 @@ def quiz_report(quiz_id):
     cursor.close()
     conn.close()
     return render_template('report.html', quiz=quiz, stats=stats, results=results)
+
+# ---------- QUIZ PAGES (Ahmed) -----------
+
+@app.route('/take-quiz/<int:quiz_id>')
+def take_quiz(quiz_id):
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+    repo = QuizRepository()
+    quiz = repo.get_quiz(quiz_id)
+    if quiz is None:
+        return "Quiz not found", 404
+    questions = repo.get_questions(quiz_id)
+
+    safe_questions = []
+
+    for question in questions:
+        safe_questions.append({
+            "question" : question["prompt"],
+            "type":question["question_type"],
+             "points": question["points"],
+        "options": [
+            option for option in [
+                question["option_a"],
+                question["option_b"],
+                question["option_c"],
+                question["option_d"]
+            ] if option is not None
+        ]
+
+        })
+    
+    return render_template('take_quiz.html',quiz=quiz,questions=safe_questions)
+
+# --------- MAIN ------------
 if __name__ == '__main__':
     app.run(debug=True)

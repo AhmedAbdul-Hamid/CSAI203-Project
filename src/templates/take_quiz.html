@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Take Quiz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css') }}">
+</head>
+<body>
+
+    <header class="quiz-header">
+        <h2>{{ quiz.title }}</h2>
+
+        <div class="timer">
+            <span>Time left</span>
+            <strong id="timer">00:30:00</strong>
+        </div>
+    </header>
+
+    <main class="quiz-container">
+
+        <section class="question-panel">
+
+            <div class="question-info"></div>
+
+            <h2></h2>
+
+            <div class="answers"></div>
+
+            <p class="save-status">Answer saved</p>
+
+            <div class="quiz-buttons">
+                <button type="button" class="previous-button">Previous</button>
+                <button type="button" class="next-button">Next</button>
+                <button type="button" class="submit-button">Submit Quiz</button>
+            </div>
+
+        </section>
+
+        <aside class="question-navigator">
+
+            <h3>Question navigator</h3>
+
+            <div class="question-list" id="question-list"></div>
+
+            <p>
+                Answered: <span id="answered-count">0</span>
+                &nbsp;
+                Remaining: <span id="remaining-count">10</span>
+            </p>
+
+        </aside>
+
+    </main>
+
+    <script>
+        let questions = JSON.parse('{{questions | tojson}}');
+        let quiz = JSON.parse('{{quiz | tojson }}');
+    </script>
+
+    <script src="{{ url_for('static', filename='quiz.js') }}"></script>
+
+</body>
+</html>
