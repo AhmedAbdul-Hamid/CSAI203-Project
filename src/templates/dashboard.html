@@ -11,12 +11,10 @@
         <span class="brand">Online Quiz System</span>
         <a href="/logout" class="btn btn-danger">Logout</a>
     </nav>
-
     <div class="dashboard-container">
         <div class="dashboard-card">
             <h2>Welcome, {{ name }}!</h2>
             <span class="role-badge">{{ role }}</span>
-
             {% if role == 'Instructor' %}
                 <div class="role-panel">
                     <h4>Instructor Panel</h4>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Performance Report - {{ quiz.title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <span>Performance Report — {{ quiz.title }}</span>
+        <div>
+            <a href="{{ url_for('home') }}">Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+    <div class="container" style="padding: 20px;">
+        <h2>Quiz Summary: {{ quiz.title }}</h2>
+        <div class="stats-grid" style="display: flex; gap: 15px; margin: 20px 0;">
+            <div class="stat-card" style="flex: 1; padding: 15px; background: #f8f9fa; border: 1px solid #ddd; border-radius: 6px;">
+                <strong>Attempts:</strong><br>
+                <span style="font-size: 1.5em;">{{ stats.attempts_count or 0 }}</span>
+            </div>
+            <div class="stat-card" style="flex: 1; padding: 15px; background: #f8f9fa; border: 1px solid #ddd; border-radius: 6px;">
+                <strong>Average:</strong><br>
+                <span style="font-size: 1.5em;">{{ stats.avg_score if stats.avg_score is not none else 'N/A' }}</span>
+            </div>
+            <div class="stat-card" style="flex: 1; padding: 15px; background: #f8f9fa; border: 1px solid #ddd; border-radius: 6px;">
+                <strong>Highest:</strong><br>
+                <span style="font-size: 1.5em;">{{ stats.max_score if stats.max_score is not none else 'N/A' }}</span>
+            </div>
+            <div class="stat-card" style="flex: 1; padding: 15px; background: #f8f9fa; border: 1px solid #ddd; border-radius: 6px;">
+                <strong>Lowest:</strong><br>
+                <span style="font-size: 1.5em;">{{ stats.min_score if stats.min_score is not none else 'N/A' }}</span>
+            </div>
+        </div>
+        <h3>Student Results</h3>
+        {% if results %}
+            <table border="1" cellpadding="10" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <thead>
+                    <tr style="background: #f1f1f1; text-align: left;">
+                        <th>Student</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                        <tr>
+                            <td>{{ row.student_name }}</td>
+                            <td>{{ row.total_score }}</td>
+                            <td>{{ row.percentage }}%</td>
+                            <td>
+                                {% if row.published_at %}
+                                    <span style="color: green; font-weight: bold;">Released</span>
+                                {% else %}
+                                    <span style="color: #d9534f; font-weight: bold;">Pending</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No completed attempts yet for this quiz.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
