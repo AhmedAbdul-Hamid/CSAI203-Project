@@ -19,22 +19,22 @@
                 <div class="role-panel">
                     <h4>Instructor Panel</h4>
                     <p>You can create, manage, and grade quizzes from here.</p>
-                    <a href="{{ url_for('quiz.create_quiz') }}" class="btn">
-                    Create Quiz
-                    </a>
+                    <a href="{{ url_for('quiz.create_quiz') }}" class="btn">Create Quiz</a>
+                    <a href="{{ url_for('instructor.dashboard') }}" class="btn">Instructor Dashboard</a>
+                    <a href="{{ url_for('profile.profile') }}" class="btn">My Profile</a>
                 </div>
             {% elif role == 'Admin' %}
                 <div class="role-panel">
                     <h4>Admin Panel</h4>
                     <p>You have full access to manage users and system settings.</p>
+                    <a href="{{ url_for('profile.profile') }}" class="btn">My Profile</a>
                 </div>
             {% else %}
                 <div class="role-panel">
                     <h4>Student Panel</h4>
                     <p>You can view available quizzes and check your results here.</p>
-                    <a href="/available-quizzes" class="btn">
-                    View Available Quizzes
-                    </a>
+                    <a href="/available-quizzes" class="btn">View Available Quizzes</a>
+                    <a href="{{ url_for('profile.profile') }}" class="btn">My Profile</a>
                 </div>
             {% endif %}
         </div>
