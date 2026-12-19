@@ -1,0 +1,45 @@
+{% extends "quiz/layout.html" %}
+{% block title %}Add Question{% endblock %}
+{% block content %}
+
+<h2>Add Question to My Bank</h2>
+
+<form method="POST">
+    <label>Question Text</label>
+    <textarea name="prompt" required></textarea>
+
+    <label>Question Type</label>
+    <select name="question_type">
+        <option value="mcq">Multiple Choice</option>
+        <option value="true_false">True / False</option>
+    </select>
+
+    <label>Option A</label>
+    <input name="option_a">
+
+    <label>Option B</label>
+    <input name="option_b">
+
+    <label>Option C</label>
+    <input name="option_c">
+
+    <label>Option D</label>
+    <input name="option_d">
+
+    <label>Correct Answer</label>
+    <select name="correct_answer">
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+        <option value="D">D</option>
+    </select>
+
+    <label>Points</label>
+    <input type="number" name="points" value="1" min="1">
+
+    <button type="submit">Save Question</button>
+</form>
+
+<a href="{{ url_for('question_bank.question_bank') }}">Back to Question Bank</a>
+
+{% endblock %}

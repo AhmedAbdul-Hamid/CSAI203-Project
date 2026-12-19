@@ -15,7 +15,7 @@ quiz_bp = Blueprint("quiz", __name__, url_prefix="/quizzes")
 repo = QuizRepository()
 
 # Must match the value saved in USERS.role for instructors (see register.html)
-INSTRUCTOR_ROLE = "instructor"
+INSTRUCTOR_ROLE = "Instructor"
 
 # Format sent by <input type="datetime-local">
 FORM_FORMAT = "%Y-%m-%dT%H:%M"
