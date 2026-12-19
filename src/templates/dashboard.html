@@ -20,9 +20,21 @@
             {% if role == 'Admin' %}
             <div class="alert alert-warning">Admin Panel: Manage users, courses, and system settings.</div>
             {% elif role == 'Instructor' %}
-            <div class="alert alert-primary">Instructor Panel: Create quizzes, add questions, and view student grades.</div>
+            <div class="alert alert-primary">Instructor Panel</div>
+
+            <a href="/quizzes/" class="btn btn-primary">
+                Manage My Quizzes
+            </a>
+
+            <a href="/instructor/results" class="btn btn-success">
+                View Student Results
+            </a>
             {% else %}
-            <div class="alert alert-success">Student Panel: View available quizzes and check your scores.</div>
+            <div class="alert alert-success">Student Panel</div>
+
+            <a href="/available-quizzes" class="btn btn-primary">
+                View Available Quizzes
+            </a>
             {% endif %}
         </div>
 </html>

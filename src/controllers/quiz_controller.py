@@ -27,7 +27,7 @@ def instructor_required(view):
     def wrapper(*args, **kwargs):
         if "user_id" not in session:
             return redirect(url_for("login"))
-        if session.get("role") != INSTRUCTOR_ROLE:
+        if session.get("role","").lower() != INSTRUCTOR_ROLE:
             abort(403)
         return view(*args, **kwargs)
     return wrapper

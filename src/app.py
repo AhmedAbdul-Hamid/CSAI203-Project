@@ -13,8 +13,10 @@ db_config = {
 app.config["DB_CONFIG"] = db_config
 
 from controllers.quiz_controller import quiz_bp
+from controllers.student_controller import student_bp
 
 app.register_blueprint(quiz_bp)
+app.register_blueprint(student_bp)
 
 def get_db_connection():
     return mysql.connector.connect(**db_config)
