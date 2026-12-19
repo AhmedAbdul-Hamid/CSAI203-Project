@@ -93,7 +93,34 @@ def available_quizzes():
         quizzes=quiz_list
     )
 
+@student_bp.route("/my-results")
+def my_results():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
 
+    if session.get("role", "").lower() != "student":
+        return redirect(url_for("dashboard"))
+
+    conn = mysql.connector.connect(**current_app.config["DB_CONFIG"])
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT q.title, a.submitted_at,
+               r.total_score, r.percentage
+        FROM ATTEMPTS a
+        JOIN RESULTS r ON a.attempt_id = r.attempt_id
+        JOIN QUIZZES q ON a.quiz_id = q.quiz_id
+        WHERE a.student_id = %s
+        AND a.submitted_at IS NOT NULL
+        ORDER BY a.submitted_at DESC
+    """, (session["user_id"],))
+
+    results = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return render_template("student/my_results.html", results=results)
 
 @student_bp.route("/instructor/results")
 def instructor_results():
