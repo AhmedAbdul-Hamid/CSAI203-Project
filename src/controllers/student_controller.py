@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, session, redirect, url_for
-from datetime import datetime, timedeltas
+from datetime import datetime, timedelta
 
 student_bp = Blueprint("student", __name__)
 

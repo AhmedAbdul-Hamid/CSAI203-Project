@@ -19,10 +19,14 @@ from controllers.quiz_controller import quiz_bp
 from controllers.student_controller import student_bp
 
 from models.quiz_model import QuizRepository
+from controllers.profile_controller import profile_bp
+from controllers.instructor_controller import instructor_bp
 
 
 app.register_blueprint(quiz_bp)
 app.register_blueprint(student_bp)
+app.register_blueprint(profile_bp)
+app.register_blueprint(instructor_bp)
 
 def get_db_connection():
     return mysql.connector.connect(**db_config)
