@@ -4,6 +4,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import secrets
 from datetime import datetime, timedelta
 from flask import jsonify
+from controllers.student_controller import student_bp
+
 app = Flask(__name__)
 app.secret_key = 'csai203_super_secret_key'
 db_config = {
@@ -19,6 +21,7 @@ from controllers.quiz_controller import quiz_bp
 from models.quiz_model import QuizRepository
 
 app.register_blueprint(quiz_bp)
+app.register_blueprint(student_bp)
 
 def get_db_connection():
     return mysql.connector.connect(**db_config)
