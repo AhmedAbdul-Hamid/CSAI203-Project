@@ -1,0 +1,44 @@
+{% extends "quiz/layout.html" %}
+{% block title %}Edit Question{% endblock %}
+{% block content %}
+
+<h2>Edit Question</h2>
+
+<form method="POST">
+    <label>Question Text</label>
+    <textarea name="prompt" required>{{ question['prompt'] }}</textarea>
+
+    <label>Question Type</label>
+    <select name="question_type">
+        <option value="mcq" {% if question['question_type'] == 'mcq' %}selected{% endif %}>Multiple Choice</option>
+        <option value="true_false" {% if question['question_type'] == 'true_false' %}selected{% endif %}>True / False</option>
+    </select>
+
+    <label>Option A</label>
+    <input name="option_a" value="{{ question['option_a'] or '' }}">
+
+    <label>Option B</label>
+    <input name="option_b" value="{{ question['option_b'] or '' }}">
+
+    <label>Option C</label>
+    <input name="option_c" value="{{ question['option_c'] or '' }}">
+
+    <label>Option D</label>
+    <input name="option_d" value="{{ question['option_d'] or '' }}">
+
+    <label>Correct Answer</label>
+    <select name="correct_answer">
+        {% for letter in ['A', 'B', 'C', 'D'] %}
+        <option value="{{ letter }}" {% if question['correct_answer'] == letter %}selected{% endif %}>{{ letter }}</option>
+        {% endfor %}
+    </select>
+
+    <label>Points</label>
+    <input type="number" name="points" value="{{ question['points'] }}" min="1">
+
+    <button type="submit">Update Question</button>
+</form>
+
+<a href="{{ url_for('question_bank.question_bank') }}">Back to Question Bank</a>
+
+{% endblock %}
