@@ -34,6 +34,7 @@
                     <h4>Student Panel</h4>
                     <p>You can view available quizzes and check your results here.</p>
                     <a href="/available-quizzes" class="btn">View Available Quizzes</a>
+                    <a href="{{ url_for('student.my_results') }}" class="btn">My Results</a>
                     <a href="{{ url_for('profile.profile') }}" class="btn">My Profile</a>
                 </div>
             {% endif %}
