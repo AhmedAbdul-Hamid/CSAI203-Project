@@ -1,0 +1,5 @@
+USE online_quiz_db;
+
+ALTER TABLE QUIZZES
+    ADD COLUMN shuffle_questions TINYINT(1) NOT NULL DEFAULT 0,
+    ADD COLUMN previous_status VARCHAR(20) DEFAULT NULL;
