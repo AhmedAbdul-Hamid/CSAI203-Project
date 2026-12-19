@@ -154,3 +154,44 @@ class QuizRepository:
     def get_questions(self, quiz_id):
         return _query(
             "SELECT * FROM QUESTIONS WHERE quiz_id = %s ORDER BY question_id", (quiz_id,))
+
+
+    # -----------------------------------------------
+    # Quiz attempts
+    # ---------------------------------------------
+    def get_attempt_count(self, quiz_id, student_id):
+        rows = _query(
+            "SELECT COUNT(*) AS attempt_count FROM ATTEMPTS "
+            "WHERE quiz_id = %s AND student_id = %s",
+            (quiz_id, student_id))
+        return rows[0]["attempt_count"]
+
+    def create_attempt(self, quiz_id, student_id):
+        return _execute(
+            "INSERT INTO ATTEMPTS (quiz_id, student_id) VALUES (%s, %s)",
+            (quiz_id, student_id))
+
+    # -----------------------------------------------
+    # Submitted answers
+    # --------------------------------------------
+    def save_answer(self, attempt_id, question_id, selected_answer,
+                    is_correct, earned_points):
+        return _execute(
+            "INSERT INTO ANSWERS (attempt_id, question_id, selected_answer, "
+            "is_correct, earned_points) VALUES (%s, %s, %s, %s, %s)",
+            (attempt_id, question_id, selected_answer,
+             is_correct, earned_points))
+
+    # ---------------------------------------
+    # Results
+    # ---------------------------------------
+    def save_result(self, attempt_id, total_score, percentage):
+        return _execute(
+            "INSERT INTO RESULTS (attempt_id, total_score, percentage, published_at) "
+            "VALUES (%s, %s, %s, NOW())",
+            (attempt_id, total_score, percentage))
+
+    def finish_attempt(self, attempt_id):
+        _execute(
+            "UPDATE ATTEMPTS SET submitted_at = NOW() WHERE attempt_id = %s",
+            (attempt_id,))
