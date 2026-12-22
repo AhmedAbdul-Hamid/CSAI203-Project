@@ -10,6 +10,7 @@ from flask import (Blueprint, abort, flash, redirect, render_template,
                    request, session, url_for)
 
 from models.quiz_model import Question, Quiz, QuizRepository
+from services.quiz_enhancements import archive_quiz_state, restore_quiz_state
 
 quiz_bp = Blueprint("quiz", __name__, url_prefix="/quizzes")
 repo = QuizRepository()
@@ -74,6 +75,7 @@ def create_quiz():
             duration_minutes=int(form["duration_minutes"]),
             start_time=datetime.strptime(form["start_time"], FORM_FORMAT),
             end_time=datetime.strptime(form["end_time"], FORM_FORMAT),
+            shuffle_questions=form.get("shuffle_questions") == "on",
         )
     except ValueError as error:
         return render_template("quiz/create_quiz.html", form=form, error=str(error))
@@ -139,5 +141,44 @@ def publish_quiz(quiz_id):
     else:
         repo.publish_quiz(quiz_id)
         flash("Quiz published successfully!", "success")
+
+    return redirect(url_for("quiz.quiz_details", quiz_id=quiz_id))
+
+
+
+# Archive a quiz
+@quiz_bp.route("/<int:quiz_id>/archive", methods=["POST"])
+@instructor_required
+def archive_quiz(quiz_id):
+    quiz = get_own_quiz_or_abort(quiz_id)
+
+    try:
+        state = archive_quiz_state(quiz["status"])
+        repo.update_quiz_status(
+            quiz_id, state["status"], state["previous_status"]
+        )
+        flash("Quiz archived successfully!", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+
+    return redirect(url_for("quiz.quiz_details", quiz_id=quiz_id))
+
+
+# Restore an archived quiz
+@quiz_bp.route("/<int:quiz_id>/restore", methods=["POST"])
+@instructor_required
+def restore_quiz(quiz_id):
+    quiz = get_own_quiz_or_abort(quiz_id)
+
+    try:
+        state = restore_quiz_state(
+            quiz["status"], quiz.get("previous_status")
+        )
+        repo.update_quiz_status(
+            quiz_id, state["status"], state["previous_status"]
+        )
+        flash("Quiz restored successfully!", "success")
+    except ValueError as error:
+        flash(str(error), "error")
 
     return redirect(url_for("quiz.quiz_details", quiz_id=quiz_id))

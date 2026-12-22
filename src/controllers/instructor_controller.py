@@ -68,8 +68,10 @@ def dashboard():
         now = datetime.now()
         for quiz in quizzes:
             saved_status = (quiz.get("status") or "").strip().lower()
-
-            if saved_status == "cancelled":
+    
+            if saved_status == "archived":
+                quiz["display_status"] = "Archived"
+            elif saved_status == "cancelled":
                 quiz["display_status"] = "Cancelled"
             elif saved_status == "draft" or quiz["question_count"] == 0:
                 quiz["display_status"] = "Draft"

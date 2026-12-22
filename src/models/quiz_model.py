@@ -45,7 +45,7 @@ def _query(sql, params=()):
 # Quiz (FR-06 + FR-07)
 # ------------------------------------------------------------
 class Quiz:
-    def __init__(self, title, instructions, duration_minutes, start_time, end_time):
+    def __init__(self, title, instructions, duration_minutes, start_time, end_time, shuffle_questions=False):
         title = title.strip()
 
         # FR-06: quiz information
@@ -68,6 +68,7 @@ class Quiz:
         self.duration_minutes = duration_minutes
         self.start_time = start_time
         self.end_time = end_time
+        self.shuffle_questions = shuffle_questions
 
 
 # ------------------------------------------------------------
@@ -126,14 +127,20 @@ class QuizRepository:
     def create_quiz(self, instructor_id, quiz):
         return _execute(
             "INSERT INTO QUIZZES (instructor_id, title, instructions, "
-            "duration_minutes, start_time, end_time) VALUES (%s, %s, %s, %s, %s, %s)",
+            "duration_minutes, start_time, end_time, shuffle_questions) VALUES (%s, %s, %s, %s, %s, %s, %s)",
             (instructor_id, quiz.title, quiz.instructions,
-             quiz.duration_minutes, quiz.start_time, quiz.end_time))
+             quiz.duration_minutes, quiz.start_time, quiz.end_time, quiz.shuffle_questions))
 
     def publish_quiz(self, quiz_id):
      return _execute(
         "UPDATE QUIZZES SET status = 'published' WHERE quiz_id = %s",
         (quiz_id,))
+
+    def update_quiz_status(self, quiz_id, status, previous_status):
+        return _execute(
+            "UPDATE QUIZZES SET status = %s, previous_status = %s "
+            "WHERE quiz_id = %s",
+            (status, previous_status, quiz_id))
 
     def get_quiz(self, quiz_id):
         rows = _query("SELECT * FROM QUIZZES WHERE quiz_id = %s", (quiz_id,))

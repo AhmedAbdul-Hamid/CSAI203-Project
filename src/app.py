@@ -21,6 +21,7 @@ app.config["DB_CONFIG"] = db_config
 
 from controllers.quiz_controller import quiz_bp
 from models.quiz_model import QuizRepository
+from services.quiz_enhancements import shuffle_questions_for_attempt
 
 app.register_blueprint(quiz_bp)
 app.register_blueprint(student_bp)
@@ -220,7 +221,15 @@ def take_quiz(quiz_id):
         ]
 
         })
-    
+        if quiz.get("shuffle_questions"):
+            seed_key = f"shuffle_seed_{quiz_id}"
+
+            if seed_key not in session:
+                session[seed_key] = secrets.randbits(64)
+
+            safe_questions = shuffle_questions_for_attempt(
+                safe_questions, session[seed_key], True
+            )
     return render_template('take_quiz.html',quiz=quiz,questions=safe_questions)
 
 @app.route('/submit-quiz/<int:quiz_id>', methods=['POST'])
