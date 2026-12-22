@@ -130,6 +130,11 @@ class QuizRepository:
             (instructor_id, quiz.title, quiz.instructions,
              quiz.duration_minutes, quiz.start_time, quiz.end_time))
 
+    def publish_quiz(self, quiz_id):
+     return _execute(
+        "UPDATE QUIZZES SET status = 'published' WHERE quiz_id = %s",
+        (quiz_id,))
+
     def get_quiz(self, quiz_id):
         rows = _query("SELECT * FROM QUIZZES WHERE quiz_id = %s", (quiz_id,))
         if len(rows) == 0:

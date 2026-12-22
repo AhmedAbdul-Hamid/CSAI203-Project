@@ -71,7 +71,7 @@ def dashboard():
 
             if saved_status == "cancelled":
                 quiz["display_status"] = "Cancelled"
-            elif quiz["question_count"] == 0:
+            elif saved_status == "draft" or quiz["question_count"] == 0:
                 quiz["display_status"] = "Draft"
             elif now < quiz["start_time"]:
                 quiz["display_status"] = "Upcoming"
