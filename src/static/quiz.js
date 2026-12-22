@@ -133,20 +133,42 @@ function updateNavigator() {
     remainingCount.textContent = questions.length - answered;
 }
 
-function submitQuiz(auto = false){
-    if (submitted){
-        return;
-    }
-    submitted = true;
-    document.querySelectorAll(".answers input, .submit-button").forEach(function(element) {
-    element.disabled = true;});
+async function submitQuiz(auto = false){
+    if (submitted) return;
 
     clearInterval(timerInterval);
-    if (auto){
-    alert("Time is up! Your quiz has been auto-submitted");
+    let submittedAnswers = [];
+
+    for (let i = 0; i < questions.length; i++){
+        if (answers[i] !== undefined) {
+            submittedAnswers.push({
+                question_id: questions[i].question_id,
+                selected_answer: String.fromCharCode(65 + answers[i])
+            });
+        }
     }
-    else{
-        alert("Your quiz has been submitted! Good luck :)")
+
+    try {
+        let response = await fetch("/submit-quiz/" + quiz.quiz_id,{
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({answers: submittedAnswers})
+        });
+
+        let result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+
+        submitted = true;
+        document.querySelectorAll(".answers input, .submit-button").forEach(function(element){
+            element.disabled = true;
+        });
+
+        alert((auto ? "Time is up! Your quiz was auto-submitted.\n" : "Your quiz has been submitted!\n") +
+            "Your score: " + result.total_score +
+            "\nPercentage: " + result.percentage + "%");
+
+    } catch (error){
+        alert("Submission failed: " + error.message);
     }
 }
 

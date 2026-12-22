@@ -3,6 +3,11 @@ import mysql.connector
 from werkzeug.security import generate_password_hash, check_password_hash
 import secrets
 from datetime import datetime, timedelta
+from flask import jsonify
+from controllers.student_controller import student_bp
+from controllers.profile_controller import profile_bp
+from controllers.instructor_controller import instructor_bp
+
 app = Flask(__name__)
 app.secret_key = 'csai203_super_secret_key'
 db_config = {
@@ -18,6 +23,9 @@ from controllers.quiz_controller import quiz_bp
 from models.quiz_model import QuizRepository
 
 app.register_blueprint(quiz_bp)
+app.register_blueprint(student_bp)
+app.register_blueprint(profile_bp)
+app.register_blueprint(instructor_bp)
 
 def get_db_connection():
     return mysql.connector.connect(**db_config)
@@ -198,6 +206,7 @@ def take_quiz(quiz_id):
 
     for question in questions:
         safe_questions.append({
+            "question_id": question["question_id"],
             "question" : question["prompt"],
             "type":question["question_type"],
              "points": question["points"],
@@ -213,6 +222,127 @@ def take_quiz(quiz_id):
         })
     
     return render_template('take_quiz.html',quiz=quiz,questions=safe_questions)
+
+@app.route('/submit-quiz/<int:quiz_id>', methods=['POST'])
+def submit_quiz(quiz_id):
+    if 'user_id' not in session:
+        return jsonify({"error": "Please login first"}), 401
+
+    if session.get('role') != 'Student':
+        return jsonify({"error": "Students only"}), 403
+
+    data = request.get_json()
+    submitted_answers = data.get('answers', [])
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    try:
+        conn.start_transaction()
+
+        
+        cursor.execute(
+            "SELECT * FROM QUIZZES WHERE quiz_id = %s",            # <-- Get quiz and attempt limit
+            (quiz_id,)
+        )
+        quiz = cursor.fetchone()
+
+        if not quiz:
+            conn.rollback()
+            return jsonify({"error": "Quiz not found"}), 404
+
+        
+        cursor.execute(
+            "SELECT COUNT(*) AS attempts FROM ATTEMPTS "            # <--Check attempt limit
+            "WHERE quiz_id = %s AND student_id = %s",
+            (quiz_id, session['user_id'])
+        )
+        attempt_count = cursor.fetchone()['attempts']
+
+        if attempt_count >= quiz['attempt_limit']:
+            conn.rollback()
+            return jsonify({"error": "Attempt limit reached"}), 403
+
+        
+        cursor.execute(
+            "SELECT * FROM QUESTIONS WHERE quiz_id = %s",           # <--Get correct answers from database
+            (quiz_id,)
+        )
+        questions = cursor.fetchall()
+
+        
+        cursor.execute(
+            "INSERT INTO ATTEMPTS (quiz_id, student_id) VALUES (%s, %s)",       # <--Create attempt
+            (quiz_id, session['user_id'])
+        )
+        attempt_id = cursor.lastrowid
+
+        total_score = 0
+        max_score = 0
+
+        for question in questions:
+            question_id = question['question_id']
+            points = question['points']
+            max_score += points
+
+            selected = None
+
+            for answer in submitted_answers:
+                if answer['question_id'] == question_id:
+                    selected = answer.get('selected_answer')
+                    break
+
+            correct = (
+                selected is not None
+                and selected == question['correct_answer']
+            )
+
+            earned_points = points if correct else 0
+            total_score += earned_points
+
+            cursor.execute(
+                """INSERT INTO ANSWERS
+                (attempt_id, question_id, selected_answer,
+                 is_correct, earned_points)
+                VALUES (%s, %s, %s, %s, %s)""",
+                (attempt_id, question_id, selected,
+                 correct, earned_points)
+            )
+
+        percentage = (
+            (total_score / max_score) * 100 if max_score > 0 else 0
+        )
+
+        
+        cursor.execute(
+            """INSERT INTO RESULTS
+            (attempt_id, total_score, percentage)
+            VALUES (%s, %s, %s)""",                         # Save result
+            (attempt_id, total_score, percentage)
+        )
+
+        
+        cursor.execute(
+            "UPDATE ATTEMPTS SET submitted_at = NOW() "             # Mark attempt as submitted
+            "WHERE attempt_id = %s",
+            (attempt_id,)
+        )
+
+        conn.commit()
+
+        return jsonify({
+            "message": "Quiz submitted successfully",
+            "total_score": float(total_score),
+            "percentage": float(percentage)
+        })
+
+    except Exception as e:
+        conn.rollback()
+        return jsonify({"error": str(e)}), 500
+
+    finally:
+        cursor.close()
+        conn.close()
 
 # --------- MAIN ------------
 if __name__ == '__main__':
