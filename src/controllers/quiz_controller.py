@@ -124,3 +124,20 @@ def quiz_details(quiz_id):
     total_points = sum(q["points"] for q in questions)
     return render_template("quiz/quiz_details.html", quiz=quiz,
                            questions=questions, total_points=total_points)
+
+# Publish a draft quiz
+@quiz_bp.route("/<int:quiz_id>/publish", methods=["POST"])
+@instructor_required
+def publish_quiz(quiz_id):
+    quiz = get_own_quiz_or_abort(quiz_id)
+    questions = repo.get_questions(quiz_id)
+
+    if quiz["status"] != "draft":
+        flash("Only draft quizzes can be published.", "error")
+    elif len(questions) == 0:
+        flash("Add at least one question before publishing.", "error")
+    else:
+        repo.publish_quiz(quiz_id)
+        flash("Quiz published successfully!", "success")
+
+    return redirect(url_for("quiz.quiz_details", quiz_id=quiz_id))
