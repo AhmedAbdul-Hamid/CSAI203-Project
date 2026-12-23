@@ -20,6 +20,15 @@
 {% elif quiz['status'] == 'draft' %}
 <p class="text-muted">Add at least one question before publishing.</p>
 {% endif %}
+{% if quiz['status'] == 'archived' %}
+<form method="post" action="{{ url_for('quiz.restore_quiz', quiz_id=quiz['quiz_id']) }}" class="d-inline">
+    <button type="submit" class="btn btn-success mb-3">Restore Quiz</button>
+</form>
+{% else %}
+<form method="post" action="{{ url_for('quiz.archive_quiz', quiz_id=quiz['quiz_id']) }}" class="d-inline">
+    <button type="submit" class="btn btn-danger mb-3">Archive Quiz</button>
+</form>
+{% endif %}
 <a class="btn btn-info mb-3" href="{{ url_for('quiz_report', quiz_id=quiz['quiz_id']) }}">Performance Report</a>
 {% for q in questions %}
 <div class="card mb-2">

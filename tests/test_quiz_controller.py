@@ -50,6 +50,8 @@ def _future_form(**overrides):
         ("GET", "/quizzes/1"),
         ("GET", "/quizzes/1/questions/add"),
         ("POST", "/quizzes/1/publish"),
+        ("POST", "/quizzes/1/archive"),
+        ("POST", "/quizzes/1/restore"),
     ],
 )
 def test_unauthenticated_redirects_to_login(client, method, path):
@@ -136,10 +138,12 @@ def test_create_quiz_post_success_redirects_to_add_question(client, monkeypatch)
     )
 
     resp = client.post("/quizzes/create", data=_future_form())
+    resp = client.post("/quizzes/create", data=_future_form(shuffle_questions="on"))
     assert resp.status_code == 302
     assert resp.headers["Location"].endswith("/quizzes/42/questions/add")
     assert saved[0][0] == 3
     assert saved[0][1].title == "Midterm Quiz"
+    assert saved[0][1].shuffle_questions is True
     assert _flashes(client) == [("success", "Quiz created. Now add its questions.")]
 
 
@@ -310,3 +314,70 @@ def test_publish_quiz_success(client, monkeypatch):
 
 
 
+def test_archive_quiz_success_and_error(client, monkeypatch):
+    _login(client, user_id=1)
+    updates = []
+    monkeypatch.setattr(
+        quiz_controller.repo,
+        "update_quiz_status",
+        lambda qid, status, prev: updates.append((qid, status, prev)),
+    )
+
+    monkeypatch.setattr(
+        quiz_controller.repo,
+        "get_quiz",
+        lambda qid: {"quiz_id": qid, "instructor_id": 1, "status": "published"},
+    )
+    resp = client.post("/quizzes/5/archive")
+    assert resp.status_code == 302
+    assert updates == [(5, "archived", "published")]
+    assert _flashes(client) == [("success", "Quiz archived successfully!")]
+
+    monkeypatch.setattr(
+        quiz_controller.repo,
+        "get_quiz",
+        lambda qid: {"quiz_id": qid, "instructor_id": 1, "status": "archived"},
+    )
+    resp = client.post("/quizzes/5/archive")
+    assert resp.status_code == 302
+    assert updates == [(5, "archived", "published")]
+    flashes = _flashes(client)
+    assert flashes[-1][0] == "error"
+    assert "already archived" in flashes[-1][1]
+
+
+def test_restore_quiz_success_and_error(client, monkeypatch):
+    _login(client, user_id=1)
+    updates = []
+    monkeypatch.setattr(
+        quiz_controller.repo,
+        "update_quiz_status",
+        lambda qid, status, prev: updates.append((qid, status, prev)),
+    )
+
+    monkeypatch.setattr(
+        quiz_controller.repo,
+        "get_quiz",
+        lambda qid: {
+            "quiz_id": qid,
+            "instructor_id": 1,
+            "status": "archived",
+            "previous_status": "published",
+        },
+    )
+    resp = client.post("/quizzes/5/restore")
+    assert resp.status_code == 302
+    assert updates == [(5, "published", None)]
+    assert _flashes(client) == [("success", "Quiz restored successfully!")]
+
+    monkeypatch.setattr(
+        quiz_controller.repo,
+        "get_quiz",
+        lambda qid: {"quiz_id": qid, "instructor_id": 1, "status": "draft"},
+    )
+    resp = client.post("/quizzes/5/restore")
+    assert resp.status_code == 302
+    assert updates == [(5, "published", None)]
+    flashes = _flashes(client)
+    assert flashes[-1][0] == "error"
+    assert "Only archived quizzes" in flashes[-1][1]

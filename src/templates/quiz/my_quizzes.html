@@ -1,8 +1,10 @@
 {% extends "quiz/layout.html" %}
 {% block title %}My Quizzes{% endblock %}
 {% block content %}
-<h2>My Quizzes</h2>
-
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>My Quizzes</h2>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">Home</a>
+</div>
 {% if quizzes|length == 0 %}
 <p class="text-muted">You have not created any quiz yet.</p>
 {% endif %}

@@ -24,6 +24,13 @@ def test_valid_quiz_strips_fields_and_sets_defaults():
     assert quiz.end_time == end
 
 
+    assert quiz.shuffle_questions is False
+
+
+def test_quiz_shuffle_flag_true():
+    start, end = _future_window()
+    quiz = Quiz("Final", "", 60, start, end, shuffle_questions=True)
+    assert quiz.shuffle_questions is True
 
 
 def test_quiz_empty_title_raises():
@@ -182,6 +189,15 @@ def test_repo_create_publish_and_update_status(monkeypatch):
     assert "INSERT INTO QUIZZES" in calls[0][0]
     assert calls[0][1] == (5, "T", "I", 20, start, end)
     assert "status = 'published'" in calls[1][0]
+    quiz = Quiz("T", "I", 20, start, end, shuffle_questions=True)
+
+    assert repo.create_quiz(5, quiz) == 11
+    assert repo.publish_quiz(11) == 11
+    assert repo.update_quiz_status(11, "archived", "published") == 11
+    assert "INSERT INTO QUIZZES" in calls[0][0]
+    assert calls[0][1] == (5, "T", "I", 20, start, end, True)
+    assert "status = 'published'" in calls[1][0]
+    assert calls[2][1] == ("archived", "published", 11)
 
 
 def test_repo_get_quiz_found_and_none(monkeypatch):

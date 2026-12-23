@@ -136,6 +136,26 @@ function updateNavigator() {
 async function submitQuiz(auto = false){
     if (submitted) return;
 
+    if (!auto) {
+        let unanswered = [];
+
+        for (let i = 0; i < questions.length; i++){
+            if (answers[i] === undefined){
+                unanswered.push(i + 1);
+            }
+        }
+
+        if (unanswered.length > 0){
+            let message = "You have " + unanswered.length +
+                " unanswered question(s): " + unanswered.join(", ") +
+                "\nDo you want to submit anyway?";
+
+            if (!confirm(message)){
+                return;
+            }
+        }
+    }
+
     clearInterval(timerInterval);
     let submittedAnswers = [];
 
