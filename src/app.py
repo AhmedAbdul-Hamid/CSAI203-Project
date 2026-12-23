@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 import mysql.connector
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -11,7 +12,7 @@ from controllers.instructor_controller import instructor_bp
 app = Flask(__name__)
 app.secret_key = 'csai203_super_secret_key'
 db_config = {
-    'host': 'localhost',
+    'host': os.getenv('MYSQL_HOST', 'localhost'),
     'user': 'root',
     'password': 'Root',
     'database': 'online_quiz_db'
@@ -355,4 +356,4 @@ def submit_quiz(quiz_id):
 
 # --------- MAIN ------------
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', debug=True)
