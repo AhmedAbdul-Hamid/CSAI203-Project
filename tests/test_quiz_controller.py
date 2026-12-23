@@ -137,6 +137,7 @@ def test_create_quiz_post_success_redirects_to_add_question(client, monkeypatch)
         lambda uid, quiz: (saved.append((uid, quiz)) or 42),
     )
 
+    resp = client.post("/quizzes/create", data=_future_form())
     resp = client.post("/quizzes/create", data=_future_form(shuffle_questions="on"))
     assert resp.status_code == 302
     assert resp.headers["Location"].endswith("/quizzes/42/questions/add")
@@ -309,6 +310,8 @@ def test_publish_quiz_success(client, monkeypatch):
     assert resp.status_code == 302
     assert called == [5]
     assert _flashes(client) == [("success", "Quiz published successfully!")]
+
+
 
 
 def test_archive_quiz_success_and_error(client, monkeypatch):

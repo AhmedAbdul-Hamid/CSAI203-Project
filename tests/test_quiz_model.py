@@ -22,6 +22,8 @@ def test_valid_quiz_strips_fields_and_sets_defaults():
     assert quiz.duration_minutes == 30
     assert quiz.start_time == start
     assert quiz.end_time == end
+
+
     assert quiz.shuffle_questions is False
 
 
@@ -180,6 +182,13 @@ def test_repo_create_publish_and_update_status(monkeypatch):
 
     repo = QuizRepository()
     start, end = _future_window()
+    quiz = Quiz("T", "I", 20, start, end)
+
+    assert repo.create_quiz(5, quiz) == 11
+    assert repo.publish_quiz(11) == 11
+    assert "INSERT INTO QUIZZES" in calls[0][0]
+    assert calls[0][1] == (5, "T", "I", 20, start, end)
+    assert "status = 'published'" in calls[1][0]
     quiz = Quiz("T", "I", 20, start, end, shuffle_questions=True)
 
     assert repo.create_quiz(5, quiz) == 11

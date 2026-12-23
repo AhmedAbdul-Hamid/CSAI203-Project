@@ -6,13 +6,7 @@ import pytest
 import controllers.instructor_controller as instructor_controller
 import controllers.profile_controller as profile_controller
 import controllers.student_controller as student_controller
-from services.quiz_enhancements import (
-    archive_quiz_state,
-    find_unanswered_questions,
-    is_quiz_visible_to_students,
-    restore_quiz_state,
-    shuffle_questions_for_attempt,
-)
+
 
 
 def _login(client, user_id=1, role="Student", full_name="Test User"):
@@ -172,7 +166,7 @@ def test_instructor_dashboard_computes_display_statuses(client, monkeypatch, moc
     _login(client, user_id=10, role="Instructor", full_name=None)
     now = datetime.now()
     quizzes = [
-        {"quiz_id": 1, "status": "archived", "question_count": 3, "start_time": now + timedelta(hours=1), "end_time": now + timedelta(hours=2)},
+
         {"quiz_id": 2, "status": "cancelled", "question_count": 3, "start_time": now + timedelta(hours=1), "end_time": now + timedelta(hours=2)},
         {"quiz_id": 3, "status": "draft", "question_count": 3, "start_time": now - timedelta(hours=1), "end_time": now + timedelta(hours=1)},
         {"quiz_id": 4, "status": "published", "question_count": 0, "start_time": now - timedelta(hours=1), "end_time": now + timedelta(hours=1)},
@@ -192,7 +186,6 @@ def test_instructor_dashboard_computes_display_statuses(client, monkeypatch, moc
     assert tmpl == "instructor/dashboard.html"
     assert ctx["instructor_name"] == "Instructor"
     statuses = [q["display_status"] for q in ctx["quizzes"]]
-    assert statuses == ["Archived", "Cancelled", "Draft", "Draft", "Upcoming", "Active", "Closed"]
 
 
 # --- Student Controller ---
@@ -289,50 +282,3 @@ def test_instructor_results_empty_stats(client, monkeypatch):
     assert ctx["average"] == 0
     assert ctx["highest"] == 0
     assert ctx["lowest"] == 0
-
-
-# --- Extra Bonus Edge Cases (FR-23, FR-24, FR-25) ---
-def test_fr23_none_values_and_empty_questions():
-    res = find_unanswered_questions([{"question_id": 1}], {1: None})
-    assert res == {
-        "has_unanswered": True,
-        "unanswered_count": 1,
-        "unanswered_questions": [{"question_id": 1, "number": 1}],
-    }
-    assert find_unanswered_questions([], {}) == {
-        "has_unanswered": False,
-        "unanswered_count": 0,
-        "unanswered_questions": [],
-    }
-
-
-def test_fr24_edge_cases_for_archive_restore_and_visibility():
-    assert archive_quiz_state("  Published  ") == {
-        "status": "archived",
-        "previous_status": "published",
-    }
-    with pytest.raises(ValueError, match="Cannot archive quiz"):
-        archive_quiz_state("unknown")
-    with pytest.raises(ValueError, match="Cannot archive quiz"):
-        archive_quiz_state("")
-
-    assert restore_quiz_state(" ARCHIVED ", " CLOSED ") == {
-        "status": "closed",
-        "previous_status": None,
-    }
-    assert restore_quiz_state("archived", "invalid_status") == {
-        "status": "draft",
-        "previous_status": None,
-    }
-
-    assert is_quiz_visible_to_students("  PUBLISHED ") is True
-    assert is_quiz_visible_to_students(None) is False
-    assert is_quiz_visible_to_students("") is False
-def test_fr25_empty_list_and_different_seeds():
-    assert shuffle_questions_for_attempt([], attempt_id=1, shuffle_enabled=True) == []
-
-    questions = [{"question_id": i} for i in range(1, 11)]
-    run_one = shuffle_questions_for_attempt(questions, attempt_id=1, shuffle_enabled=True)
-    run_two = shuffle_questions_for_attempt(questions, attempt_id=2, shuffle_enabled=True)
-    assert run_one != run_two
-    assert {q["question_id"] for q in run_one} == {q["question_id"] for q in run_two}

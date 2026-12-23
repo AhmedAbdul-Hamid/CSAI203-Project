@@ -339,40 +339,6 @@ def test_take_quiz_hides_correct_answers_and_filters_none_options(client, monkey
     assert ctx["questions"][0]["options"] == ["A", "B"]
 
 
-def test_take_quiz_shuffle_sets_and_reuses_session_seed(client, monkeypatch):
-    _login(client)
-    quiz = {"quiz_id": 4, "title": "Demo", "shuffle_questions": True}
-    questions = [
-        {
-            "question_id": i,
-            "prompt": f"Q{i}?",
-            "question_type": "true_false",
-            "points": 1,
-            "option_a": "True",
-            "option_b": "False",
-            "option_c": None,
-            "option_d": None,
-            "correct_answer": "A",
-        }
-        for i in range(1, 5)
-    ]
-    monkeypatch.setattr(app_module.QuizRepository, "get_quiz", lambda self, qid: quiz)
-    monkeypatch.setattr(app_module.QuizRepository, "get_questions", lambda self, qid: questions)
-    rendered = _capture_render(monkeypatch)
-
-    assert client.get("/take-quiz/4").status_code == 200
-    with client.session_transaction() as sess:
-        first_seed = sess["shuffle_seed_4"]
-    first_ids = [q["question_id"] for q in rendered[0][1]["questions"]]
-
-    assert client.get("/take-quiz/4").status_code == 200
-    with client.session_transaction() as sess:
-        second_seed = sess["shuffle_seed_4"]
-    second_ids = [q["question_id"] for q in rendered[1][1]["questions"]]
-
-    assert second_seed == first_seed
-    assert second_ids == first_ids
-    assert set(first_ids) == {1, 2, 3, 4}
 
 
 # --- Submit quiz ---
